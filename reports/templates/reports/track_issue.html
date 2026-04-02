@@ -1,0 +1,230 @@
+{% extends 'reports/base.html' %}
+{% block title %}#{{ issue.id }} — {{ issue.title }} — CivicLink{% endblock %}
+
+{% block extra_head %}
+{% if issue.latitude and issue.longitude %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+{% endif %}
+<style>
+  .detail-page { max-width: 800px; margin: 0 auto; padding: 48px 2rem 80px; }
+  .breadcrumb {
+    font-size: 0.8rem; color: var(--muted); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); }
+
+  .issue-header {
+    background: var(--ink); border-radius: 20px;
+    padding: 32px; margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .issue-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 50%, #1e2a4a, transparent 60%);
+  }
+  .issue-header-inner { position: relative; z-index: 1; }
+  .issue-header-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .issue-header h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.8rem; color: #fff; line-height: 1.2;
+  }
+  .issue-header-meta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 10px;
+  }
+  .issue-header-meta span { display: flex; align-items: center; gap: 5px; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .detail-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+  }
+  .detail-card.full { grid-column: 1 / -1; }
+  .detail-card h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .detail-card p { line-height: 1.7; color: var(--ink); }
+  .status-big {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .status-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-open { background: var(--amber); }
+  .dot-in_progress { background: #60a5fa; }
+  .dot-resolved { background: var(--green); }
+
+  .map-embed {
+    height: 260px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item {
+    display: flex; gap: 14px; padding-bottom: 20px;
+    position: relative;
+  }
+  .tl-item:not(:last-child)::after {
+    content: ''; position: absolute;
+    left: 16px; top: 32px; bottom: 0; width: 2px;
+    background: var(--border);
+  }
+  .tl-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; flex-shrink: 0; z-index: 1;
+    border: 2px solid var(--border); background: var(--card);
+  }
+  .tl-dot.active { background: var(--ink); border-color: var(--ink); }
+  .tl-content { padding-top: 5px; }
+  .tl-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+  .tl-time { font-size: 0.75rem; color: var(--muted); }
+
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); text-decoration: none; font-size: 0.875rem;
+    margin-top: 20px; transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--ink); }
+
+  .issue-image { width: 100%; border-radius: 12px; border: 1px solid var(--border); }
+
+  @media (max-width: 640px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .detail-card.full { grid-column: 1; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+  <div class="breadcrumb">
+    <a href="/">Home</a> / <a href="/track/">Reports</a> / #{{ issue.id }}
+  </div>
+
+  <!-- Header card -->
+  <div class="issue-header">
+    <div class="issue-header-inner">
+      <div class="issue-header-top">
+        <h1>{{ issue.title }}</h1>
+        <span class="badge badge-{{ issue.status }}" style="flex-shrink:0;">{{ issue.get_status_display }}</span>
+      </div>
+      <div class="issue-header-meta">
+        <span>📁 {{ issue.get_category_display }}</span>
+        <span>🗓️ Reported {{ issue.created_at|date:"d F Y" }}</span>
+        {% if issue.user %}<span>👤 {{ issue.user.username }}</span>{% endif %}
+        <span>#{{ issue.id }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+
+    <!-- Status -->
+    <div class="detail-card">
+      <h3>Current Status</h3>
+      <div class="status-big">
+        <div class="status-dot dot-{{ issue.status }}"></div>
+        {{ issue.get_status_display }}
+      </div>
+      <p style="margin-top:10px; font-size:0.85rem; color:var(--muted);">Last updated {{ issue.updated_at|date:"d M Y" }}</p>
+    </div>
+
+    <!-- Location -->
+    <div class="detail-card">
+      <h3>📍 Location</h3>
+      <p>{{ issue.location }}</p>
+      {% if issue.latitude and issue.longitude %}
+        <p style="margin-top:6px; font-size:0.78rem; color:var(--muted);">
+          {{ issue.latitude|floatformat:4 }}°, {{ issue.longitude|floatformat:4 }}°
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Description -->
+    <div class="detail-card full">
+      <h3>Description</h3>
+      <p>{{ issue.description }}</p>
+    </div>
+
+    {% if issue.latitude and issue.longitude %}
+    <!-- Map -->
+    <div class="detail-card full">
+      <h3>📍 Pinned Location</h3>
+      <div class="map-embed" id="detail-map"></div>
+    </div>
+    {% endif %}
+
+    {% if issue.image %}
+    <!-- Photo -->
+    <div class="detail-card full">
+      <h3>📷 Photo</h3>
+      <img src="{{ issue.image.url }}" alt="Issue photo" class="issue-image"/>
+    </div>
+    {% endif %}
+
+    <!-- Timeline -->
+    <div class="detail-card full">
+      <h3>Progress Timeline</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot active">📋</div>
+          <div class="tl-content">
+            <div class="tl-title">Issue Reported</div>
+            <div class="tl-time">{{ issue.created_at|date:"d M Y, H:i" }}</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot {% if issue.status == 'in_progress' or issue.status == 'resolved' %}active{% endif %}">⚙️</div>
+          <div class="tl-content">
+            <div class="tl-title" style="color:{% if issue.status == 'in_progress' or issue.status == 'resolved' %}var(--ink){% else %}var(--muted){% endif %}">In Progress</div>
+            <div class="tl-time">{% if issue.status == 'in_progress' or issue.status == 'resolved' %}Underway{% else %}Pending{% endif %}</div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-bottom:0;">
+          <div class="tl-dot {% if issue.status == 'resolved' %}active{% endif %}">✅</div>
+          <div class="tl-content">
+            <div class="tl-title" style="color:{% if issue.status == 'resolved' %}var(--ink){% else %}var(--muted){% endif %}">Resolved</div>
+            <div class="tl-time">{% if issue.status == 'resolved' %}{{ issue.updated_at|date:"d M Y" }}{% else %}Awaiting resolution{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <a href="/track/" class="back-btn">← Back to All Reports</a>
+</div>
+
+{% if issue.latitude and issue.longitude %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('detail-map', { zoomControl: true, scrollWheelZoom: false })
+    .setView([{{ issue.latitude }}, {{ issue.longitude }}], 15);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19,
+  }).addTo(map);
+
+  const pinIcon = L.divIcon({
+    html: '<div style="width:32px;height:32px;background:#0a0a0f;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #c8f53a;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>',
+    className: '', iconSize: [32, 32], iconAnchor: [16, 32],
+  });
+
+  L.marker([{{ issue.latitude }}, {{ issue.longitude }}], { icon: pinIcon })
+    .addTo(map)
+    .bindPopup('<b>📍 {{ issue.title }}</b>').openPopup();
+</script>
+{% endif %}
+{% endblock %}

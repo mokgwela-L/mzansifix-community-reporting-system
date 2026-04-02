@@ -1,0 +1,165 @@
+{% extends 'reports/base.html' %}
+{% block title %}About Us — CivicLink{% endblock %}
+
+{% block extra_head %}
+<style>
+  .about-hero {
+    background: var(--ink); padding: 80px 2rem 60px;
+    position: relative; overflow: hidden; text-align: center;
+  }
+  .about-hero::before {
+    content:''; position:absolute; inset:0; opacity:0.04;
+    background-image: linear-gradient(var(--lime) 1px, transparent 1px), linear-gradient(90deg, var(--lime) 1px, transparent 1px);
+    background-size: 52px 52px;
+  }
+  .about-hero-inner { position:relative; z-index:1; max-width:640px; margin:0 auto; }
+  .about-eyebrow {
+    display:inline-block; background:rgba(200,245,58,0.12); border:1px solid rgba(200,245,58,0.25);
+    color:var(--lime); font-family:'Syne',sans-serif; font-weight:700;
+    font-size:0.7rem; letter-spacing:0.14em; text-transform:uppercase;
+    padding:6px 14px; border-radius:99px; margin-bottom:20px;
+  }
+  .about-hero h1 {
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size:clamp(2.4rem,5vw,3.8rem); color:#fff; line-height:1.05; margin-bottom:18px;
+  }
+  .about-hero h1 span { color:var(--lime); }
+  .about-hero p { color:rgba(255,255,255,0.5); font-size:1.05rem; line-height:1.75; }
+
+  .about-body { max-width:900px; margin:0 auto; padding:64px 2rem 80px; }
+
+  .about-mission {
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; margin-bottom:64px;
+  }
+  .about-mission h2 { font-family:'Syne',sans-serif; font-weight:800; font-size:2rem; margin-bottom:16px; }
+  .about-mission p { color:var(--muted); line-height:1.8; margin-bottom:12px; }
+  .mission-visual {
+    background:var(--ink); border-radius:20px; padding:40px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .mission-stat { display:flex; align-items:center; gap:14px; }
+  .mission-stat-icon {
+    width:44px; height:44px; background:rgba(200,245,58,0.12);
+    border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex-shrink:0;
+  }
+  .mission-stat-num { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; color:#fff; }
+  .mission-stat-lbl { font-size:0.78rem; color:rgba(255,255,255,0.4); }
+
+  .values { margin-bottom:64px; }
+  .values h2 { font-family:'Syne',sans-serif; font-weight:800; font-size:1.8rem; margin-bottom:28px; }
+  .values-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .value-card {
+    background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .value-card:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.07); }
+  .value-icon { font-size:2rem; margin-bottom:14px; display:block; }
+  .value-card h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:8px; }
+  .value-card p { color:var(--muted); font-size:0.875rem; line-height:1.6; }
+
+  .about-cta {
+    background:var(--lime); border-radius:20px; padding:48px;
+    text-align:center;
+  }
+  .about-cta h2 { font-family:'Syne',sans-serif; font-weight:800; font-size:2rem; margin-bottom:12px; }
+  .about-cta p { color:rgba(0,0,0,0.55); margin-bottom:24px; }
+
+  @media(max-width:768px) {
+    .about-mission { grid-template-columns:1fr; }
+    .values-grid { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:480px) { .values-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="about-hero">
+  <div class="about-hero-inner">
+    <div class="about-eyebrow">🏙️ Our Story</div>
+    <h1>Built for <span>people</span>,<br>not paperwork.</h1>
+    <p>MzansiFix was created to bridge the gap between residents and municipalities — making it easy to report, track, and resolve community issues.</p>
+  </div>
+</section>
+
+<div class="about-body">
+
+  <!-- MISSION -->
+  <div class="about-mission">
+    <div>
+      <h2>Our Mission</h2>
+      <p>Too many city problems go unreported, not because residents don't care but because reporting them felt complicated, slow and pointless.</p>
+      <p>MzansiFix changes that We give every resident a simple dignified way to flag issues and follow up on them  creating accountability where there was once silence.</p>
+      <p>We believe that when communities have a voice, cities get better.</p>
+    </div>
+    <div class="mission-visual">
+      <div class="mission-stat">
+        <div class="mission-stat-icon">📍</div>
+        <div>
+          <div class="mission-stat-num">2 mins</div>
+          <div class="mission-stat-lbl">Average report time</div>
+        </div>
+      </div>
+      <div class="mission-stat">
+        <div class="mission-stat-icon">✅</div>
+        <div>
+          <div class="mission-stat-num">100%</div>
+          <div class="mission-stat-lbl">Free for residents</div>
+        </div>
+      </div>
+      <div class="mission-stat">
+        <div class="mission-stat-icon">🗺️</div>
+        <div>
+          <div class="mission-stat-num">Map-first</div>
+          <div class="mission-stat-lbl">Pin the location</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALUES -->
+  <div class="values">
+    <h2>What we stand for</h2>
+    <div class="values-grid">
+      <div class="value-card">
+        <span class="value-icon">🔍</span>
+        <h3>Transparency</h3>
+        <p>Every report is trackable. Residents can see exactly where their issue stands no black holes.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">⚡</span>
+        <h3>Simplicity</h3>
+        <p>Reporting a problem should take minutes, not a government form. We keep it fast and frictionless.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">🤝</span>
+        <h3>Accountability</h3>
+        <p>Issues don't disappear. They stay on record until they're resolved, creating real pressure to act.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">🏘️</span>
+        <h3>Community</h3>
+        <p>Better cities are built by residents who speak up. We empower that voice with the right tools.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">🔒</span>
+        <h3>Privacy</h3>
+        <p>Your reports belong to you. We never sell your data or share your information with third parties.</p>
+      </div>
+      <div class="value-card">
+        <span class="value-icon">🆓</span>
+        <h3>Accessibility</h3>
+        <p>MzansiFix is free for all residents. Civic participation shouldn't have a price tag.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="about-cta">
+    <h2>Ready to make a difference?</h2>
+    <p>Join thousands of residents already reporting issues in their communities.</p>
+    <a href="/signup/" class="btn btn-primary">Create Your Free Account →</a>
+  </div>
+
+</div>
+{% endblock %}

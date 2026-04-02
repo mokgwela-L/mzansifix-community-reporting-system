@@ -1,0 +1,148 @@
+{% extends 'reports/base.html' %}
+{% block title %}Track Issues — CivicLink{% endblock %}
+
+{% block extra_head %}
+<style>
+  .track-page { max-width: 900px; margin: 0 auto; padding: 48px 2rem 80px; }
+  .page-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 28px; flex-wrap: wrap; gap: 16px;
+  }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem;
+  }
+  .filter-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .filter-bar input {
+    flex: 1; min-width: 180px;
+    padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    outline: none; background: var(--paper);
+    transition: border-color 0.2s;
+  }
+  .filter-bar input:focus { border-color: var(--ink); }
+  .filter-bar select {
+    padding: 10px 14px; border: 1px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+    outline: none; background: var(--paper); cursor: pointer;
+  }
+  .filter-bar button {
+    padding: 10px 20px;
+    background: var(--ink); color: var(--lime);
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem;
+    border: none; border-radius: 8px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .filter-bar button:hover { background: var(--slate); }
+
+  .results-count {
+    font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;
+  }
+  .results-count strong { color: var(--ink); }
+
+  .issue-grid { display: flex; flex-direction: column; gap: 10px; }
+  .issue-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 16px; align-items: center;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .issue-card:hover {
+    border-color: var(--ink); transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+  }
+  .issue-emoji {
+    width: 48px; height: 48px; background: var(--paper);
+    border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+  }
+  .issue-body { min-width: 0; }
+  .issue-title-text {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .issue-meta-row {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  .issue-meta-row span { display: flex; align-items: center; gap: 4px; }
+  .issue-right { text-align: right; flex-shrink: 0; }
+  .issue-id { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+
+  .empty-state {
+    text-align: center; padding: 64px 24px;
+    background: var(--card); border: 1px dashed var(--border); border-radius: 16px;
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state h3 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 8px; }
+  .empty-state p { color: var(--muted); margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="track-page">
+  <div class="page-header">
+    <h1>🗂️ All Reports</h1>
+    <a href="/report/" class="btn btn-primary btn-sm">+ New Report</a>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" placeholder="🔍 Search title or location…" value="{{ query }}"/>
+    <select name="status">
+      <option value="">All Statuses</option>
+      <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+      <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+      <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+    </select>
+    <button type="submit">Filter</button>
+    {% if query or status_filter %}
+      <a href="/track/" style="font-size:0.8rem;color:var(--muted);text-decoration:none;">✕ Clear</a>
+    {% endif %}
+  </form>
+
+  <p class="results-count"><strong>{{ issues.count }}</strong> issue{{ issues.count|pluralize }} found</p>
+
+  {% if issues %}
+  <div class="issue-grid">
+    {% for issue in issues %}
+    <a href="/track/{{ issue.id }}/" class="issue-card">
+      <div class="issue-emoji">
+        {% if issue.category == 'pothole' %}🕳️
+        {% elif issue.category == 'streetlight' %}💡
+        {% elif issue.category == 'graffiti' %}🎨
+        {% elif issue.category == 'waste' %}🗑️
+        {% elif issue.category == 'water' %}💧
+        {% else %}📌{% endif %}
+      </div>
+      <div class="issue-body">
+        <div class="issue-title-text">{{ issue.title }}</div>
+        <div class="issue-meta-row">
+          <span>📍 {{ issue.location }}</span>
+          <span>🗓️ {{ issue.created_at|date:"d M Y" }}</span>
+          {% if issue.user %}<span>👤 {{ issue.user.username }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="issue-right">
+        <span class="badge badge-{{ issue.status }}">{{ issue.get_status_display }}</span>
+        <div class="issue-id">#{{ issue.id }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No issues found</h3>
+    <p>{% if query or status_filter %}Try adjusting your search or filters.{% else %}Be the first to report an issue!{% endif %}</p>
+    <a href="/report/" class="btn btn-primary">Report an Issue</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

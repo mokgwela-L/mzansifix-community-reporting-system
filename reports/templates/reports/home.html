@@ -1,0 +1,160 @@
+{% extends 'reports/base.html' %}
+{% block title %}CivicLink — Report. Track. Resolve.{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    padding: 100px 2rem 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, #1e2a4a 0%, transparent 70%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image:
+      linear-gradient(var(--lime) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lime) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    background: var(--lime); color: var(--ink);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 99px; margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.05;
+    color: #ffffff; margin-bottom: 20px;
+  }
+  .hero h1 em {
+    font-style: normal; color: var(--lime);
+    display: block;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.55); font-size: 1.05rem; line-height: 1.7;
+    margin-bottom: 36px; max-width: 420px;
+  }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ── HOW IT WORKS ── */
+  .how { padding: 80px 2rem; }
+  .section-label {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1;
+    margin-bottom: 48px;
+  }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+  .step-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 4rem; color: var(--lime); line-height: 1;
+    margin-bottom: 16px; display: block;
+  }
+  .step h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 8px; }
+  .step p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* ── CTA ── */
+  .cta-band {
+    background: var(--lime); padding: 64px 2rem;
+    text-align: center;
+  }
+  .cta-band h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: 12px;
+  }
+  .cta-band p { color: rgba(0,0,0,0.55); margin-bottom: 28px; font-size: 1rem; }
+
+  @media (max-width: 768px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .steps { grid-template-columns: 1fr; }
+  }
+
+  .cat-icon { font-size: 1.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-eyebrow">🏙️ Community First</span>
+      <h1>Your city.<br><em>Your voice.</em></h1>
+      <p>Report infrastructure issues, track their progress, and hold your municipality accountable — all in one place.</p>
+      <div class="hero-actions">
+  {% if user.is_authenticated %}
+    <a href="{% url 'report_issue' %}" class="btn btn-lime">📍 Report an Issue</a>
+    <a href="{% url 'track_issues' %}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3);">View All Reports</a>
+  {% else %}
+    <a href="{% url 'login' %}" class="btn btn-lime">📍 Report an Issue</a>
+    <a href="{% url 'login' %}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3);">View All Reports</a>
+  {% endif %}
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="container">
+    <div class="section-label">Simple process</div>
+    <h2 class="section-title">Three steps to<br>a better city</h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Spot & Report</h3>
+        <p>See a pothole, broken light, or illegal dumping? Report it in under two minutes with our easy form and map pin.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>We Track It</h3>
+        <p>Your report gets logged, categorised, and assigned a tracking ID. You can monitor status in real time.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>City Fixes It</h3>
+        <p>Municipalities receive the report, schedule repairs, and update the status as work progresses to resolved.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <div class="container">
+    <h2>See something broken?<br>Say something.</h2>
+    <p>Every report matters. Thousands of issues get fixed because residents like you speak up.</p>
+    {% if user.is_authenticated %}
+  <a href="{% url 'report_issue' %}" class="btn btn-primary">📍 Report Now — It's Free</a>
+{% else %}
+  <a href="{% url 'login' %}" class="btn btn-primary">📍 Report Now — It's Free</a>
+{% endif %}
+  </div>
+</section>
+
+{% endblock %}

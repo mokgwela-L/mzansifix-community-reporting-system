@@ -1,0 +1,283 @@
+{% extends 'reports/base.html' %}
+{% block title %}Report an Issue — CivicLink{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+  .report-page {
+    max-width: 800px; margin: 0 auto; padding: 48px 2rem 80px;
+  }
+  .page-header { margin-bottom: 36px; }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2.2rem; margin-bottom: 8px;
+  }
+  .page-header p { color: var(--muted); }
+
+  .form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 36px; margin-bottom: 24px;
+  }
+  .form-card h2 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Category buttons */
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-bottom: 24px;
+  }
+  .cat-btn {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; padding: 14px 10px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--card); cursor: pointer;
+    font-size: 0.8rem; color: var(--muted); transition: all 0.15s; width: 100%;
+    font-family: inherit;
+  }
+  .cat-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .cat-btn.selected {
+    border-color: var(--ink); background: var(--ink);
+    color: var(--paper); font-weight: 500;
+  }
+  .cat-btn .icon { font-size: 1.4rem; }
+
+  /* Upload area */
+  .upload-area {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 28px; text-align: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .upload-area:hover { border-color: var(--ink); }
+  .upload-area .upload-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .upload-area .upload-text { font-size: 0.85rem; color: var(--muted); }
+  .upload-area .file-name {
+    font-size: 0.8rem; color: var(--ink);
+    margin-top: 6px; font-weight: 500;
+  }
+
+  /* MAP */
+  .map-section { margin-bottom: 16px; }
+  .map-label {
+    font-weight: 500; font-size: 0.8rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 8px; display: block;
+  }
+  .map-hint {
+    font-size: 0.8rem; color: var(--muted);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+  }
+  #map {
+    height: 320px; border-radius: 12px;
+    border: 2px solid var(--border);
+    margin-bottom: 12px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  #map:hover { border-color: var(--ink); }
+  .map-coords {
+    display: flex; gap: 10px;
+  }
+  .map-coords input {
+    flex: 1; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 0.8rem; font-family: monospace;
+    background: var(--paper); color: var(--muted);
+  }
+  .pin-indicator {
+    display: none; align-items: center; gap: 8px;
+    background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;
+    border-radius: 8px; padding: 10px 14px; margin-top: 8px;
+    font-size: 0.85rem; font-weight: 500;
+  }
+  .pin-indicator.show { display: flex; }
+
+  .submit-row {
+    display: flex; gap: 12px; align-items: center; justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .submit-row a { color: var(--muted); font-size: 0.875rem; text-decoration: none; }
+  .submit-row a:hover { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    .form-card { padding: 24px; }
+    .cat-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-page">
+  <div class="page-header">
+    <h1>📍 Report an Issue</h1>
+    <p>Fill in the details below and pin the location on the map.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="reportForm">
+    {% csrf_token %}
+    <input type="hidden" name="latitude" id="lat-input">
+    <input type="hidden" name="longitude" id="lng-input">
+
+    <!-- Issue Types -->
+    <div class="form-card">
+      <h2>Issue Types</h2>
+
+      <div class="cat-grid">
+        <button type="button" class="cat-btn" data-value="pothole" onclick="selectCat(this)">
+          <span class="icon">🕳️</span>Potholes
+        </button>
+        <button type="button" class="cat-btn" data-value="electricity" onclick="selectCat(this)">
+          <span class="icon">💡</span>Electricity
+        </button>
+        <button type="button" class="cat-btn" data-value="water" onclick="selectCat(this)">
+          <span class="icon">💧</span>Water
+        </button>
+        <button type="button" class="cat-btn" data-value="waste" onclick="selectCat(this)">
+          <span class="icon">🗑️</span>Waste
+        </button>
+        <button type="button" class="cat-btn" data-value="sewerage" onclick="selectCat(this)">
+          <span class="icon">🚧</span>Sewerage
+        </button>
+        <button type="button" class="cat-btn" data-value="other" onclick="selectCat(this)">
+          <span class="icon">📋</span>Other
+        </button>
+      </div>
+
+      <select name="category" id="id_category" style="display:none;" required>
+        <option value="">---------</option>
+        <option value="pothole">Pothole</option>
+        <option value="electricity">Electricity</option>
+        <option value="water">Water</option>
+        <option value="waste">Waste</option>
+        <option value="sewerage">Sewerage</option>
+        <option value="other">Other</option>
+      </select>
+
+      <!-- Photo upload underneath issue types -->
+      <label style="font-weight:500;font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:8px;">
+        Photo <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span>
+      </label>
+      <div class="upload-area" onclick="document.getElementById('id_photo').click()">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Tap to take a photo or upload from your gallery</div>
+        <div class="file-name" id="file-name"></div>
+      </div>
+      <input type="file" name="image" id="id_photo" accept="image/*" style="display:none;" />
+
+      <div class="form-group" style="margin-top:20px;">
+        <label>Description *</label>
+        <textarea name="description" rows="4" placeholder="Describe the issue — how severe is it? When did you notice it?" required>{{ form.description.value|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="form-card">
+      <h2>📍 Location</h2>
+
+      <div class="map-section">
+        <span class="map-label">Pin on Map <span style="font-weight:400;text-transform:none;letter-spacing:0;">(click anywhere to drop a pin)</span></span>
+        <div class="map-hint">🖱️ Click the map to pin the exact location — or type the address below</div>
+        <div id="map"></div>
+        <div class="pin-indicator" id="pin-ok">
+          ✅ Location pinned! The coordinates have been captured.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Address / Description of Location</label>
+        <input type="text" name="location" id="location-text"
+               placeholder="e.g. Corner of Main St and Oak Ave, near the park entrance"
+               value="{{ form.location.value|default:'' }}" required/>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <a href="/">Cancel</a>
+      <button type="submit" class="btn btn-primary">Submit Report →</button>
+    </div>
+  </form>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Category selector
+  function selectCat(btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('id_category').value = btn.dataset.value;
+  }
+
+  // Restore selected category on validation failure
+  const savedCat = document.getElementById('id_category').value;
+  if (savedCat) {
+    const match = document.querySelector(`.cat-btn[data-value="${savedCat}"]`);
+    if (match) match.classList.add('selected');
+  }
+
+  // Show file name when photo chosen
+  document.getElementById('id_photo').addEventListener('change', function() {
+    document.getElementById('file-name').textContent =
+      this.files[0] ? '✓ ' + this.files[0].name : '';
+  });
+
+  // Default: South Africa (Johannesburg)
+  const defaultLat = -26.2041;
+  const defaultLng = 28.0473;
+
+  const map = L.map('map').setView([defaultLat, defaultLng], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+  let marker = null;
+  const latInput = document.getElementById('lat-input');
+  const lngInput = document.getElementById('lng-input');
+  const locationText = document.getElementById('location-text');
+  const pinOk = document.getElementById('pin-ok');
+
+  const pinIcon = L.divIcon({
+    html: '<div style="width:32px;height:32px;background:#0a0a0f;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #c8f53a;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>',
+    className: '',
+    iconSize: [32, 32],
+    iconAnchor: [16, 32],
+  });
+
+  map.on('click', function(e) {
+    const { lat, lng } = e.latlng;
+    latInput.value = lat.toFixed(6);
+    lngInput.value = lng.toFixed(6);
+
+    if (marker) marker.remove();
+    marker = L.marker([lat, lng], { icon: pinIcon }).addTo(map);
+
+    pinOk.classList.add('show');
+
+    // Reverse geocode with Nominatim
+    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+      .then(r => r.json())
+      .then(data => {
+        if (data.display_name && !locationText.value) {
+          locationText.value = data.display_name.split(',').slice(0, 3).join(',').trim();
+        }
+        marker.bindPopup(`<b>📍 Pinned</b><br>${data.display_name || 'Location selected'}`).openPopup();
+      })
+      .catch(() => {
+        marker.bindPopup(`<b>📍 Pinned</b><br>Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`).openPopup();
+      });
+  });
+
+  // Try to use user's current location
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => map.setView([pos.coords.latitude, pos.coords.longitude], 14),
+      () => {} // silently fail
+    );
+  }
+</script>
+{% endblock %}

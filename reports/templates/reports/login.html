@@ -1,0 +1,158 @@
+{% extends 'reports/base.html' %}
+{% block title %}Log In — CivicLink{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-page {
+    min-height: calc(100vh - 64px);
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .auth-left {
+    background: var(--ink);
+    padding: 60px; display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .auth-left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 70%, #1e2a4a 0%, transparent 60%);
+  }
+  .auth-deco {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image:
+      linear-gradient(var(--lime) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lime) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .auth-left-inner { position: relative; z-index: 1; }
+  .auth-brand {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.5rem; color: var(--lime); margin-bottom: 48px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .auth-brand span {
+    background: var(--lime); color: var(--ink);
+    padding: 4px 10px; border-radius: 6px;
+  }
+  .auth-tagline {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2.4rem; color: #fff; line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .auth-tagline em { font-style: normal; color: var(--lime); }
+  .auth-sub { color: rgba(255,255,255,0.45); line-height: 1.7; font-size: 0.95rem; }
+  .auth-features { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+  .auth-feature {
+    display: flex; align-items: center; gap: 12px;
+    color: rgba(255,255,255,0.6); font-size: 0.875rem;
+  }
+  .auth-feature-icon {
+    width: 32px; height: 32px; background: rgba(200,245,58,0.12);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0;
+  }
+
+  .auth-right {
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 40px; background: var(--paper);
+  }
+  .auth-form-card { width: 100%; max-width: 400px; }
+  .auth-form-card h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2rem; margin-bottom: 6px;
+  }
+  .auth-form-card .auth-form-sub {
+    color: var(--muted); font-size: 0.9rem; margin-bottom: 36px;
+  }
+  .auth-form-card .auth-form-sub a {
+    color: var(--ink); font-weight: 600; text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+  }
+  .form-group { margin-bottom: 1.1rem; }
+  .form-group label {
+    display: block; font-weight: 500; font-size: 0.8rem;
+    margin-bottom: 6px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .form-group input {
+    width: 100%; padding: 13px 14px;
+    border: 2px solid var(--border); border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    background: #fff; color: var(--ink); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(10,10,15,0.06);
+  }
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--ink); color: var(--lime);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    border: none; border-radius: 10px; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: var(--slate); transform: translateY(-1px); }
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px 0; color: var(--muted); font-size: 0.8rem;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  @media (max-width: 768px) {
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-left { display: none; }
+    .auth-right { padding: 40px 24px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-deco"></div>
+    <div class="auth-left-inner">
+      <div class="auth-brand"><span>C</span> MzansiFix</div>
+      <h2 class="auth-tagline">Welcome<br><em>back.</em></h2>
+      <p class="auth-sub">Log in to track your reports, see updates from your community, and help make your city better.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon">📍</div>
+          Track all your submitted reports
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">🔔</div>
+          Get notified when issues are resolved
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">🏙️</div>
+          See what's happening in your area
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form-card">
+      <h1>Log in</h1>
+      <p class="auth-form-sub">Don't have an account? <a href="/signup/">Sign up free</a></p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="your_username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="submit-btn">Log In →</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
